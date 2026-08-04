@@ -1,0 +1,25 @@
+# Render manifest (example). Customize in Render dashboard as needed.
+# Creates a Postgres instance and a web service for the backend.
+services:
+  - type: database
+    name: tasatime-db
+    database:
+      name: tasatime-db
+      engine: postgres
+      version: "14"
+      plan: starter
+
+  - type: web
+    name: tasatime-backend
+    env: docker
+    branch: chengmatt5-tasatime-app
+    dockerfilePath: backend/Dockerfile
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        value: "" # set via Render dashboard or connect to the created database
+      - key: JWT_SECRET
+        value: "" # set a strong secret in Render
+
+# Note: This is an example scaffold. Render's dashboard can configure services and attach
+# environment variables. Use this file as a starting point for Infrastructure as Code.
