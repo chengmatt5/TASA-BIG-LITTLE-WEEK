@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Mii Are You? — TASA Big Little Personality Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Taiwan flag palette: navy blue, red, white, gold sun */
+    --navy:#0E1F5B;
+    --navy-deep:#081340;
+    --tw-red:#E0201A;
+    --tw-red-deep:#B0140F;
+    --gold:#FFD84D;
+    --gold-deep:#E6B800;
+    --yellow:#FFD84D;
+    --yellow-deep:#E6B800;
+    --red:#E0201A;
+    --red-deep:#B0140F;
+    --green:#4CC790;
+    --green-deep:#2FA36F;
+    --blue:#0E1F5B;
+    --blue-deep:#081340;
+    --cream:#FFF8E7;
+    --ink:#101534;
+    --ink-soft:#4d5273;
+    --panel:#ffffff;
+    --shadow: 0 10px 0 rgba(14,31,91,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,216,77,0.55) 0%, rgba(255,216,77,0) 22%),
+      radial-gradient(circle at 88% 92%, rgba(224,32,26,0.18) 0%, rgba(224,32,26,0) 30%),
+      linear-gradient(160deg, #EEF1FB 0%, #DCE3F7 45%, #FCE3E1 100%);
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow-x:hidden;
+  }
+  .stage{
+    width:100%;
+    max-width:720px;
+  }
+  h1,h2,h3{
+    font-family:'Baloo 2', sans-serif;
+    margin:0;
+  }
+  .card{
+    background:var(--panel);
+    border-radius:28px;
+    box-shadow: var(--shadow), 0 20px 40px rgba(43,36,56,0.10);
+    padding:36px 32px;
+    position:relative;
+    overflow:hidden;
+    animation: pop-in .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop-in{
+    from{opacity:0; transform:translateY(18px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  /* -------- Intro -------- */
+  .intro-top{
+    display:flex; align-items:center; gap:14px; margin-bottom:6px;
+  }
+  .badge{
+    font-family:'Baloo 2';
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:.06em;
+    background:var(--navy);
+    color:var(--gold);
+    padding:6px 14px;
+    border-radius:999px;
+    box-shadow: 0 4px 0 var(--navy-deep);
+  }
+  .intro h1{
+    font-size:38px;
+    line-height:1.05;
+    margin:10px 0 8px;
+    color:var(--ink);
+  }
+  .intro h1 span{ color:var(--tw-red); }
+  .intro p{
+    font-size:16px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    margin:0 0 24px;
+  }
+  .mii{
+    width:120px; height:120px;
+    margin:0 auto 20px;
+    position:relative;
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-8px) rotate(-2deg);}
+  }
+  .mii svg{ width:100%; height:100%; }
+
+  button.primary{
+    font-family:'Baloo 2';
+    font-weight:700;
+    font-size:18px;
+    background:var(--navy);
+    color:var(--gold);
+    border:none;
+    padding:14px 30px;
+    border-radius:16px;
+    cursor:pointer;
+    box-shadow:0 6px 0 var(--navy-deep);
+    transition: transform .08s ease;
+  }
+  button.primary:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--navy-deep); }
+  button.primary:hover{ filter:brightness(1.12); }
+  .start-row{ text-align:center; }
+
+  /* -------- Quiz -------- */
+  .progress-wrap{
+    display:flex; align-items:center; gap:12px; margin-bottom:22px;
+  }
+  .progress-track{
+    flex:1; height:12px; background:#F1EEE3; border-radius:999px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--navy), var(--tw-red));
+    border-radius:999px; transition: width .35s ease;
+  }
+  .progress-label{
+    font-family:'Baloo 2'; font-weight:700; font-size:13px; color:var(--ink-soft); white-space:nowrap;
+  }
+  .q-text{
+    font-family:'Baloo 2'; font-weight:700; font-size:24px; margin-bottom:20px; line-height:1.25;
+  }
+  .options{ display:flex; flex-direction:column; gap:12px; }
+  .option{
+    text-align:left;
+    font-family:'Nunito'; font-weight:700; font-size:16px;
+    background:#FBF9F1; border:2px solid #F1EEE3; color:var(--ink);
+    padding:16px 18px; border-radius:16px; cursor:pointer;
+    transition: all .12s ease;
+    display:flex; align-items:center; gap:12px;
+  }
+  .option:hover{ border-color:var(--navy); background:#F1F4FC; transform:translateX(3px); }
+  .option .dot{
+    width:10px; height:10px; border-radius:50%; background:#E5E0CE; flex:none;
+  }
+  .option:hover .dot{ background:var(--tw-red); }
+
+  /* -------- Result -------- */
+  .result-top{ text-align:center; }
+  .result-cat{
+    font-family:'Baloo 2'; font-weight:700; letter-spacing:.05em;
+    font-size:14px; text-transform:uppercase; margin-bottom:6px;
+  }
+  .result-name{
+    font-size:40px; margin:0 0 10px;
+  }
+  .result-desc{
+    font-size:16px; color:var(--ink-soft); line-height:1.55; margin:0 auto 22px; max-width:520px;
+  }
+  .traits{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:24px 0;
+  }
+  .trait{
+    background:#FBF9F1; border-radius:14px; padding:12px 14px;
+  }
+  .trait-label{
+    display:flex; justify-content:space-between; font-family:'Baloo 2'; font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:8px;
+  }
+  .trait-bar{
+    height:10px; background:#EDE9DA; border-radius:999px; overflow:hidden;
+  }
+  .trait-fill{ height:100%; border-radius:999px; }
+  .actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  button.secondary{
+    font-family:'Baloo 2'; font-weight:700; font-size:15px;
+    background:white; color:var(--ink); border:2px solid #EDE9DA;
+    padding:12px 22px; border-radius:14px; cursor:pointer;
+  }
+  button.secondary:hover{ border-color:var(--navy); color:var(--navy); }
+  .footer-note{
+    text-align:center; font-size:12px; color:#B4AD97; margin-top:26px;
+  }
+  .hidden{ display:none; }
+
+  @media (max-width:480px){
+    .card{ padding:26px 20px; }
+    .intro h1{ font-size:30px; }
+    .q-text{ font-size:20px; }
+    .traits{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- INTRO -->
+  <div class="card" id="screen-intro">
+    <div class="mii" id="miiIntro"></div>
+    <div class="intro" style="text-align:center;">
+      <div class="intro-top" style="justify-content:center;">
+        <span class="badge">TASA BIG LITTLE WEEK</span>
+      </div>
+      <h1>Which <span>Tomodachi</span> are you?</h1>
+      <p>Answer a few quick questions and we'll match you to your island personality — Softie, Hot-Headed, Leader, and 13 more. Share your result with your fam!</p>
+      <div class="start-row">
+        <button class="primary" onclick="startQuiz()">Start the Quiz →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">1 / 10</div>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="result-top">
+      <div class="mii" id="miiResult"></div>
+      <div class="result-cat" id="resultCat"></div>
+      <h2 class="result-name" id="resultName"></h2>
+      <p class="result-desc" id="resultDesc"></p>
+    </div>
+    <div class="traits" id="traitBars"></div>
+    <div class="actions">
+      <button class="primary" onclick="restart()">Take Again</button>
+      <button class="secondary" onclick="copyResult()">Copy Result</button>
+    </div>
+    <div class="footer-note">Based on the Tomodachi Life personality chart · made for TASA Big Little Week 🏝️</div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- Personality data ---------- */
+/* axes: speed(slow0-quick10), direct(polite0-direct10), variety(flat0-varied10), relaxed(serious0-relaxed10) */
+const TYPES = [
+  {name:"Softie", cat:"Easy-Going", color:"yellow", axes:{speed:2,direct:2,variety:6,relaxed:7},
+   desc:"Empathetic and sentimental. Sensitive, emotional, and always in tune with the feelings of others."},
+  {name:"Optimist", cat:"Easy-Going", color:"yellow", axes:{speed:7,direct:2,variety:4,relaxed:7},
+   desc:"Positive, enthusiastic, and always beaming. Smiles for their own sake and to help others smile too."},
+  {name:"Carer", cat:"Easy-Going", color:"yellow", axes:{speed:4,direct:2,variety:5,relaxed:4},
+   desc:"Trustworthy and considerate. Puts their friends first and works hard to make sure everyone gets along."},
+  {name:"Dreamer", cat:"Easy-Going", color:"yellow", axes:{speed:3,direct:5,variety:7,relaxed:7},
+   desc:"Idealistic and romantic. Often has their head in the clouds, but finds a lot of great ideas up there."},
+
+  {name:"Charmer", cat:"Energetic", color:"red", axes:{speed:6,direct:7,variety:7,relaxed:6},
+   desc:"Radiant and always on form. Their effortless style is admired by all — easily adapts to any situation."},
+  {name:"Adventurer", cat:"Energetic", color:"red", axes:{speed:8,direct:7,variety:8,relaxed:7},
+   desc:"Bold and captivating. Their wit and charm light up a room — it's never a dull moment when they're around."},
+  {name:"Bubbly", cat:"Energetic", color:"red", axes:{speed:7,direct:4,variety:7,relaxed:8},
+   desc:"Outgoing and pleasant to be around. Makes friends easily and can turn any bad situation into a good one."},
+  {name:"Hot-Headed", cat:"Energetic", color:"red", axes:{speed:8,direct:8,variety:4,relaxed:3},
+   desc:"Assertive and highly regarded. Trusts their own instincts and easily commands the respect of others."},
+
+  {name:"Patient", cat:"Reserved", color:"green", axes:{speed:2,direct:2,variety:7,relaxed:6},
+   desc:"Unique, carefree, and laid-back. They're self-reliant, doing things their own way and thinking outside the box."},
+  {name:"Perfectionist", cat:"Reserved", color:"green", axes:{speed:4,direct:4,variety:7,relaxed:4},
+   desc:"Imaginative and inspired. Happiest when creating something and finds beauty in everyone and everything."},
+  {name:"Introvert", cat:"Reserved", color:"green", axes:{speed:2,direct:6,variety:3,relaxed:4},
+   desc:"Self-sufficient and highly individual. Doesn't show much outward emotion, but has a lot going on deep down."},
+  {name:"Thinker", cat:"Reserved", color:"green", axes:{speed:2,direct:5,variety:3,relaxed:3},
+   desc:"Thoughtful and introspective. Great at thinking things through and analyzing issues from every angle."},
+
+  {name:"Busy Bee", cat:"Confident", color:"blue", axes:{speed:8,direct:4,variety:5,relaxed:3},
+   desc:"Diligent, productive, and highly efficient. Equally skilled at planning and executing plans."},
+  {name:"Leader", cat:"Confident", color:"blue", axes:{speed:8,direct:7,variety:7,relaxed:5},
+   desc:"Risk-taking and ambitious. Full of energy and acts on many whims — once they start, they don't stop."},
+  {name:"Individualist", cat:"Confident", color:"blue", axes:{speed:5,direct:7,variety:7,relaxed:5},
+   desc:"Intelligent and not afraid to show it. Knowledgeable in a wide range of subjects and answers with confidence."},
+  {name:"Headstrong", cat:"Confident", color:"blue", axes:{speed:7,direct:7,variety:4,relaxed:3},
+   desc:"A determined self-starter. Cuts their own path, letting nothing stand in their way — quick to execute plans."}
+];
+
+const COLOR_MAP = {
+  yellow: {main:"#F2A900", bg:"#FFF3CE"},
+  red: {main:"#E14D4D", bg:"#FFE1E1"},
+  green: {main:"#2FA36F", bg:"#DEF7EA"},
+  blue: {main:"#2E7DC2", bg:"#DDEEFC"}
+};
+
+/* ---------- Questions ----------
+   each option nudges the 4 axes by -3..+3 */
+const QUESTIONS = [
+  {q:"It's the first night of Big Little Week. What's your move?",
+   opts:[
+    {t:"Already planning the group icebreaker games", d:{speed:2,direct:1,variety:1,relaxed:-1}},
+    {t:"Vibing quietly, watching everyone else mingle", d:{speed:-2,direct:-1,variety:-1,relaxed:0}},
+    {t:"Making everyone laugh within five minutes", d:{speed:2,direct:2,variety:2,relaxed:2}},
+    {t:"Making sure the quiet person isn't left out", d:{speed:-1,direct:-2,variety:0,relaxed:1}},
+   ]},
+  {q:"Group project. What role do you fall into?",
+   opts:[
+    {t:"The one who just takes charge and delegates", d:{speed:2,direct:3,variety:1,relaxed:-1}},
+    {t:"The one who quietly does the best work solo", d:{speed:-1,direct:1,variety:-2,relaxed:-1}},
+    {t:"The one keeping morale and vibes up", d:{speed:1,direct:-1,variety:2,relaxed:2}},
+    {t:"The one making sure nobody's feelings get hurt", d:{speed:-1,direct:-3,variety:0,relaxed:1}},
+   ]},
+  {q:"Your text response time is usually...",
+   opts:[
+    {t:"Instant. I see it, I answer it.", d:{speed:3,direct:1,variety:0,relaxed:-1}},
+    {t:"Whenever I get around to it, no rush", d:{speed:-3,direct:-1,variety:0,relaxed:2}},
+    {t:"Depends entirely on my mood that day", d:{speed:0,direct:0,variety:3,relaxed:0}},
+    {t:"Fast, but only for people I actually like", d:{speed:2,direct:2,variety:-1,relaxed:-1}},
+   ]},
+  {q:"Someone cuts you off in the group chat. You...",
+   opts:[
+    {t:"Say exactly what you think, no filter", d:{speed:1,direct:3,variety:0,relaxed:-2}},
+    {t:"Let it go, not worth the energy", d:{speed:-1,direct:-2,variety:-1,relaxed:2}},
+    {t:"Turn it into a joke to defuse it", d:{speed:1,direct:0,variety:2,relaxed:2}},
+    {t:"Quietly note it and address it privately later", d:{speed:-2,direct:-1,variety:-2,relaxed:-1}},
+   ]},
+  {q:"Pick your ideal big/little week hangout:",
+   opts:[
+    {t:"Spontaneous late-night boba run, no plan", d:{speed:1,direct:0,variety:3,relaxed:2}},
+    {t:"Chill movie night, low-key and cozy", d:{speed:-2,direct:0,variety:-2,relaxed:1}},
+    {t:"Organized game night with an actual schedule", d:{speed:2,direct:1,variety:-1,relaxed:-2}},
+    {t:"One-on-one deep convo over food", d:{speed:-1,direct:-1,variety:-1,relaxed:0}},
+   ]},
+  {q:"How do you handle a packed week of events?",
+   opts:[
+    {t:"Thrive on it, I want to do everything", d:{speed:3,direct:1,variety:2,relaxed:-1}},
+    {t:"Need my alone time to recharge in between", d:{speed:-2,direct:-1,variety:-2,relaxed:-1}},
+    {t:"Go with the flow, whatever happens happens", d:{speed:0,direct:-1,variety:2,relaxed:3}},
+    {t:"Make a color-coded plan so nothing's wasted", d:{speed:2,direct:2,variety:-2,relaxed:-2}},
+   ]},
+  {q:"Your friends would describe you as...",
+   opts:[
+    {t:"The one who tells it like it is", d:{speed:1,direct:3,variety:0,relaxed:-1}},
+    {t:"The one everyone trusts with anything", d:{speed:-1,direct:-2,variety:0,relaxed:1}},
+    {t:"The one full of wild, fun energy", d:{speed:2,direct:1,variety:3,relaxed:1}},
+    {t:"The one who overthinks everything (in a good way)", d:{speed:-2,direct:0,variety:-2,relaxed:-2}},
+   ]},
+  {q:"A last-minute plan change happens. Reaction?",
+   opts:[
+    {t:"Cool, I'll just figure it out as I go", d:{speed:1,direct:0,variety:3,relaxed:2}},
+    {t:"Mildly annoyed, I liked the original plan", d:{speed:0,direct:1,variety:-2,relaxed:-2}},
+    {t:"Take over and re-plan it immediately", d:{speed:3,direct:2,variety:0,relaxed:-1}},
+    {t:"Fine either way, honestly wasn't paying attention", d:{speed:-2,direct:-1,variety:0,relaxed:2}},
+   ]},
+  {q:"In a debate/argument, you tend to...",
+   opts:[
+    {t:"Push hard until you're proven right", d:{speed:1,direct:3,variety:0,relaxed:-2}},
+    {t:"Avoid it, it's genuinely not worth the drama", d:{speed:-1,direct:-3,variety:-1,relaxed:1}},
+    {t:"Listen to every angle before saying anything", d:{speed:-2,direct:-1,variety:-1,relaxed:-1}},
+    {t:"Crack a joke and change the subject", d:{speed:1,direct:0,variety:2,relaxed:2}},
+   ]},
+  {q:"Pick a word for your ideal Sunday:",
+   opts:[
+    {t:"Productive", d:{speed:2,direct:1,variety:-1,relaxed:-2}},
+    {t:"Peaceful", d:{speed:-2,direct:-1,variety:-1,relaxed:1}},
+    {t:"Unpredictable", d:{speed:1,direct:0,variety:3,relaxed:2}},
+    {t:"Meaningful", d:{speed:-1,direct:-2,variety:0,relaxed:0}},
+   ]},
+];
+
+let current = 0;
+let scores = {speed:5, direct:5, variety:5, relaxed:5};
+
+function startQuiz(){
+  document.getElementById('screen-intro').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  current = 0;
+  scores = {speed:5, direct:5, variety:5, relaxed:5};
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById('progressLabel').textContent = (current+1) + " / " + QUESTIONS.length;
+  document.getElementById('progressFill').style.width = ((current)/QUESTIONS.length*100) + "%";
+  document.getElementById('qText').textContent = q.q;
+  const optsWrap = document.getElementById('qOptions');
+  optsWrap.innerHTML = "";
+  q.opts.forEach(o=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = '<span class="dot"></span><span>'+o.t+'</span>';
+    btn.onclick = ()=>answer(o.d);
+    optsWrap.appendChild(btn);
+  });
+  // re-trigger pop animation
+  const card = document.getElementById('screen-quiz');
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = null;
+}
+
+function answer(delta){
+  for(const k in delta){
+    scores[k] = Math.min(10, Math.max(0, scores[k] + delta[k]));
+  }
+  current++;
+  if(current >= QUESTIONS.length){
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult(){
+  document.getElementById('progressFill').style.width = "100%";
+  document.getElementById('screen-quiz').classList.add('hidden');
+  const resultScreen = document.getElementById('screen-result');
+  resultScreen.classList.remove('hidden');
+
+  let best = null, bestDist = Infinity;
+  TYPES.forEach(t=>{
+    const d = Math.pow(t.axes.speed-scores.speed,2)+Math.pow(t.axes.direct-scores.direct,2)+
+              Math.pow(t.axes.variety-scores.variety,2)+Math.pow(t.axes.relaxed-scores.relaxed,2);
+    if(d < bestDist){ bestDist = d; best = t; }
+  });
+
+  const c = COLOR_MAP[best.color];
+  document.getElementById('resultCat').textContent = best.cat.toUpperCase();
+  document.getElementById('resultCat').style.color = c.main;
+  document.getElementById('resultName').textContent = best.name;
+  document.getElementById('resultName').style.color = c.main;
+  document.getElementById('resultDesc').textContent = best.desc;
+  resultScreen.style.background = "linear-gradient(180deg, "+c.bg+" 0%, #ffffff 220px)";
+
+  document.getElementById('miiResult').innerHTML = miiSVG(c.main);
+  document.getElementById('miiIntro').innerHTML = miiSVG("#E14D4D");
+
+  const traitBars = document.getElementById('traitBars');
+  const labels = [
+    {k:'speed', lo:'Slow', hi:'Quick'},
+    {k:'direct', lo:'Polite', hi:'Direct'},
+    {k:'variety', lo:'Flat', hi:'Varied'},
+    {k:'relaxed', lo:'Serious', hi:'Relaxed'},
+  ];
+  traitBars.innerHTML = "";
+  labels.forEach(l=>{
+    const val = scores[l.k];
+    const div = document.createElement('div');
+    div.className = 'trait';
+    div.innerHTML = `
+      <div class="trait-label"><span>${l.lo}</span><span>${l.hi}</span></div>
+      <div class="trait-bar"><div class="trait-fill" style="width:${val*10}%; background:${c.main};"></div></div>
+    `;
+    traitBars.appendChild(div);
+  });
+
+  window._lastResult = best.name + " (" + best.cat + ")";
+}
+
+function restart(){
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-intro').classList.remove('hidden');
+}
+
+function copyResult(){
+  const text = "I got " + (window._lastResult || "a Tomodachi personality") + " on the TASA Big Little personality quiz! 🏝️";
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = event.target;
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(()=>btn.textContent = old, 1400);
+  }).catch(()=>{
+    alert(text);
+  });
+}
+
+/* simple cute round Mii-style face, with a small Taiwan-flag-style sun on the "hair" */
+function miiSVG(color){
+  const rays = [];
+  for(let i=0;i<12;i++){
+    const a = (i/12) * Math.PI * 2;
+    const x1 = 60 + Math.cos(a)*11, y1 = 40 + Math.sin(a)*11;
+    const x2 = 60 + Math.cos(a)*16, y2 = 40 + Math.sin(a)*16;
+    rays.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`);
+  }
+  return `<svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="52" fill="${color}" opacity="0.13"/>
+    <circle cx="60" cy="64" r="40" fill="#FFE3C2"/>
+    <circle cx="60" cy="40" r="26" fill="${color}"/>
+    ${rays.join('')}
+    <circle cx="60" cy="40" r="7" fill="#fff"/>
+    <circle cx="46" cy="66" r="5" fill="#101534"/>
+    <circle cx="74" cy="66" r="5" fill="#101534"/>
+    <path d="M46 82 Q60 92 74 82" stroke="#101534" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+document.getElementById('miiIntro').innerHTML = miiSVG("#0E1F5B");
+</script>
+</body>
+</html>
