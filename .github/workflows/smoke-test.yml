@@ -1,0 +1,17 @@
+name: Backend smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run schema and smoke test script
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          chmod +x backend/scripts/run_schema_and_test.sh
+          ./backend/scripts/run_schema_and_test.sh
