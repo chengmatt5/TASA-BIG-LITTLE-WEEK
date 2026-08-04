@@ -1,31 +1,60 @@
-TasaTime deployment guide
+TasaTime deployment checklist and UI steps
 
-Overview
-- Frontend: deploy to Vercel (recommended) using the frontend folder (Vite build -> dist)
-- Backend: deploy to Render as a Docker web service. Use the provided backend/Dockerfile.
-- Database: use Render Postgres (render.yaml includes an example) or another managed Postgres.
+Quick checklist (clipboard-ready)
+- Add GitHub repo secrets (Settings → Secrets → Actions):
+  - VERCEL_TOKEN
+  - VERCEL_ORG_ID
+  - VERCEL_PROJECT_ID
+  - RENDER_API_KEY
+  - RENDER_SERVICE_ID
+  - DATABASE_URL (optional; for smoke-test workflow)
+  - API_URL (optional; for smoke-test workflow)
+- In Vercel: import repo, set root to "frontend", build: `npm run build`, output: `dist`, add VITE_API_URL
+- In Render: create Postgres service and Web Service (Docker) using backend/Dockerfile; set DATABASE_URL and JWT_SECRET
+- Trigger GitHub Actions: push to branch `chengmatt5-tasatime-app` or run workflows manually
 
-Vercel (frontend)
-1. In Vercel, create a new project and import this GitHub repo.
-2. Set the root to the "frontend" folder.
-3. Build command: npm run build
-4. Output directory: dist
-5. Add environment variables if needed (for example, REACT_APP_API_URL) or use runtime rewrites to point to the Render backend.
+Vercel step-by-step
+1. Sign in to Vercel and click "New Project" → Import Git Repository.
+2. For Project Settings, set "Root Directory" to `frontend`.
+3. Build Command: `npm run build`.
+4. Output Directory: `dist`.
+5. In Vercel Dashboard → Settings → Environment Variables, add:
+   - VITE_API_URL = https://<your-render-backend-url>
+6. Deploy the project (production or preview).
 
-Render (backend + Postgres)
-1. In Render, create a new Web Service and connect the repo/branch (chengmatt5-tasatime-app).
-2. Choose Docker as the environment and use backend/Dockerfile (the Dockerfile is included in backend/).
-3. Create a Postgres database (name: tasatime-db) or allow render.yaml to create one.
-4. Configure env vars on the Render dashboard:
-   - DATABASE_URL => provided by the Postgres instance
-   - JWT_SECRET => a strong random string
-5. Deploy and verify logs.
+Render step-by-step
+1. Sign in to Render and create a new Postgres database (name: tasatime-db).
+2. Create a new Web Service → Connect GitHub repo, branch `chengmatt5-tasatime-app`.
+3. Select "Docker" and set Dockerfile path: `backend/Dockerfile`.
+4. In Service → Environment, set:
+   - DATABASE_URL = (Render-provided connection string)
+   - JWT_SECRET = (generate a strong secret, e.g., `y8Jz2Wq9FvR5LmN3pS6tB0xKcU4hV1gY7dQe3R4t6X8`)
+   - FRONTEND_URL = https://<your-vercel-url>
+5. Deploy and watch logs.
 
-Local notes
-- Update backend/.env from .env.example with DATABASE_URL and JWT_SECRET
-- Import backend/schema.sql into Postgres before running locally: psql $DATABASE_URL -f backend/schema.sql
+Apply DB schema & smoke test (local or in Actions)
+- Local command (replace placeholders):
+  export DATABASE_URL="postgres://<user>:<pass>@<host>:<port>/<db>?sslmode=require"
+  psql "$DATABASE_URL" -f backend/schema.sql
+- Run the helper script (applies schema, waits for API /health, posts test user):
+  DATABASE_URL="$DATABASE_URL" API_URL="https://<your-render-backend-url>" ./backend/scripts/run_schema_and_test.sh
 
-Security
-- Do not commit secrets. Use Render/Vercel environment variables for production secrets.
+GitHub Actions (already added)
+- `.github/workflows/deploy-frontend.yml`: builds frontend and deploys to Vercel. Requires VERCEL_* secrets.
+- `.github/workflows/deploy-backend.yml`: triggers a Render deploy via the Render API. Requires RENDER_API_KEY and RENDER_SERVICE_ID.
+- `.github/workflows/smoke-test.yml`: runs the schema + smoke test script using DATABASE_URL and API_URL secrets.
 
-If you'd like, set up automatic GitHub Actions for DB migrations or add a Render deploy trigger. I can also prepare GitHub Action workflows for CI and automated migrations.
+Triggering deployment
+1. Add required secrets to GitHub (Settings → Secrets → Actions).
+2. Push commits to branch `chengmatt5-tasatime-app` or run the workflows manually from the Actions tab.
+
+Post-deploy verification
+- Visit: https://<your-vercel-url> and register a user from the UI.
+- Verify backend health: GET https://<your-render-backend-url>/health
+- If registration fails, check Render logs (Service → Events & Logs) and the GitHub Actions run logs.
+
+Notes & next steps
+- Consider adding DB migrations (Flyway/Knex/TypeORM) instead of raw schema.sql for production.
+- Add input validation, rate limiting, and tests before public launch.
+
+If you want, I can prepare the exact secret values to paste and then trigger the Actions once you add them. Copy any commands above and paste into your terminal or CI as needed.
